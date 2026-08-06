@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PayBook — Digital Payments</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- QR generation library -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <!-- QR scanning library -->
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+</head>
+<body>
+
+  <div class="phone-frame">
+    <div class="app">
+
+      <!-- ================= SCREEN: AUTH ================= -->
+      <section id="authScreen" class="screen active">
+        <div class="auth-hero">
+          <div class="logo-badge">
+            <svg class="paytm-logo" viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+              <path fill="#00baf2" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 2c4.41 0 8 3.59 8 8s-3.59 8-8 8-8-3.59-8-8 3.59-8 8-8z"/>
+              <path fill="#00baf2" d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 2c2.21 0 4 1.79 4 4s-1.79 4-4 4-4-1.79-4-4 1.79-4 4-4z"/>
+            </svg>
+Pay<span>Book</span>
+          </div>
+          <h1>Welcome to PayBook</h1>
+          <p class="tagline">Fast, simple &amp; modern payments</p>
+          <div class="demo-note">🔬 Educational demo · No real money · Uses local storage</div>
+        </div>
+
+        <div class="auth-card">
+          <!-- Tabs -->
+          <div class="tabs">
+            <button class="tab active" id="tabLogin" onclick="switchTab('login')">Login</button>
+            <button class="tab" id="tabSignup" onclick="switchTab('signup')">Sign Up</button>
+          </div>
+
+          <!-- LOGIN FORM -->
+          <form id="loginForm" class="auth-form" onsubmit="handleLogin(event)">
+            <label>Virtual Number / Email</label>
+            <input type="text" id="loginId" placeholder="e.g. 9XXXXXXXXX or you@mail.com" required />
+            <label>Password</label>
+            <div class="pwd-wrap">
+              <input type="password" id="loginPassword" placeholder="••••••••" required />
+              <button type="button" class="eye" onclick="togglePwd('loginPassword', this)">👁</button>
+            </div>
+            <button type="submit" class="btn-primary btn-block">Login</button>
+            <p class="demo-hint">Demo user: <strong>9990000001</strong> / password <strong>1234</strong></p>
+          </form>
+
+          <!-- SIGNUP FORM -->
+          <form id="signupForm" class="auth-form hidden" onsubmit="handleSignup(event)">
+            <label>Full Name</label>
+            <input type="text" id="suName" placeholder="e.g. Rahul Sharma" required />
+            <label>Email</label>
+            <input type="email" id="suEmail" placeholder="you@mail.com" required />
+            <label>Create Password</label>
+            <div class="pwd-wrap">
+              <input type="password" id="suPassword" placeholder="Min 4 characters" minlength="4" required />
+              <button type="button" class="eye" onclick="togglePwd('suPassword', this)">👁</button>
+            </div>
+            <label>Bank Account (for Add Money)</label>
+            <select id="suBank">
+              <option value="Children Bank of India">Children Bank of India</option>
+              <option value="Children Bank of India — Savings">Children Bank of India — Savings</option>
+            </select>
+            <div class="vnum-preview">
+              <span>🎁 Your 10-digit Virtual Number</span>
+              <strong id="vnumPreview">- - - - - - - - - -</strong>
+              <small>(auto-generated when you sign up)</small>
+            </div>
+            <button type="submit" class="btn-primary btn-block">Create Account</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ================= SCREEN: HOME ================= -->
+      <section id="homeScreen" class="screen">
+        <!-- Top bar -->
+        <header class="topbar">
+          <div class="user-mini">
+            <div class="avatar" id="homeAvatar">P</div>
+            <div>
+              <p class="hi">Hello 👋</p>
+              <p class="user-name" id="homeUserName">User</p>
+            </div>
+          </div>
+<div class="top-actions">
+            <button class="icon-btn" onclick="showNotifs()" title="Notifications">
+              🔔<span class="notif-dot" id="notifDot"></span>
+            </button>
+            <button class="icon-btn" onclick="showProfile()" title="Profile">🙂</button>
+            <button class="icon-btn" onclick="showSettings()" title="Settings">🛠️</button>
+            <button class="icon-btn" onclick="handleLogout()" title="Logout">↪️</button>
+          </div>
+        </header>
+
+        <!-- Balance card -->
+        <div class="balance-card">
+          <p class="bal-label">
+            <svg class="paytm-logo" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+              <path fill="#fff" d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 2c4.41 0 8 3.59 8 8s-3.59 8-8 8-8-3.59-8-8 3.59-8 8-8z"/>
+              <path fill="#fff" d="M12 6c-3.31 0-6 2.69-6 6s2.69 6 6 6 6-2.69 6-6-2.69-6-6-6zm0 2c2.21 0 4 1.79 4 4s-1.79 4-4 4-4-1.79-4-4 1.79-4 4-4z"/>
+            </svg>
+PayBook Wallet Balance
+          </p>
+          <p class="balance" id="homeBalance">₹0.00</p>
+          <p class="vnum" id="homeVnum">Virtual No: —</p>
+          <button class="btn-add-money" onclick="showScreen('addMoneyScreen', initAddMoney)">
+            <span>+</span> Add Money
+          </button>
+        </div>
+
+        <!-- Offers banner -->
+        <div class="offer-banner" onclick="showOffers()">
+          <div class="offer-icon">🎁</div>
+          <div class="offer-text">
+            <strong>Cashback Utsav!</strong>
+            <span>Get up to 2% cashback on every send &amp; recharge</span>
+          </div>
+          <span class="offer-arrow">›</span>
+        </div>
+
+        <!-- Quick actions -->
+        <div class="quick-grid">
+          <button class="quick-item" onclick="showSendMoney()">
+            <span class="qi-icon orange">⇄</span><span>Send</span>
+          </button>
+          <button class="quick-item" onclick="showMyQR()">
+            <span class="qi-icon blue">▦</span><span>Receive QR</span>
+          </button>
+          <button class="quick-item" onclick="initScan()">
+            <span class="qi-icon green">📷</span><span>Scan & Pay</span>
+          </button>
+<button class="quick-item" onclick="showScreen('passbookScreen', loadPassbook)">
+            <span class="qi-icon purple">🕘</span><span>History</span>
+          </button>
+        </div>
+
+        <!-- Recharge / pay bills (working demo) -->
+        <div class="section-head"><h3>Recharge & Pay Bills</h3><span class="demo-badge">demo</span></div>
+        <div class="quick-grid mini">
+          <button class="quick-item" onclick="openRecharge('mobile')">
+            <span class="qi-icon red">📱</span><span>Mobile</span>
+          </button>
+          <button class="quick-item" onclick="openRecharge('electricity')">
+            <span class="qi-icon yellow">💡</span><span>Electricity</span>
+          </button>
+          <button class="quick-item" onclick="openRecharge('dth')">
+            <span class="qi-icon teal">📺</span><span>DTH</span>
+          </button>
+          <button class="quick-item" onclick="openRecharge('gas')">
+            <span class="qi-icon pink">🔥</span><span>Gas</span>
+          </button>
+        </div>
+
+        <!-- Contacts / quick send -->
+        <div class="section-head"><h3>Pay a Contact</h3><span class="demo-badge">in-app</span></div>
+        <div id="contactList" class="contact-row"></div>
+
+        <!-- Recent transactions -->
+        <div class="section-head"><h3>Recent Transactions</h3><button class="link-btn" onclick="showScreen('passbookScreen', loadPassbook)">Passbook →</button></div>
+        <div id="homeTxnList" class="txn-list"></div>
+      </section>
+
+      <!-- ================= SCREEN: SEND MONEY ================= -->
+      <section id="sendMoneyScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Send Money</h2>
+        </header>
+        <form id="sendForm" onsubmit="processSend(event)">
+          <label>Enter Recipient UPI ID or Virtual Number</label>
+          <div class="pwd-wrap">
+<input type="text" id="sendTo" class="big-input" placeholder="e.g. name@paybook or 10-digit number" required />
+            <button type="button" class="icon-btn" onclick="scanToFill()" title="Scan QR">📷</button>
+          </div>
+          <div id="sendToInfo" class="recipient-info hidden"></div>
+
+          <label>Amount (₹)</label>
+          <input type="number" id="sendAmount" class="big-input" placeholder="0.00" min="1" step="0.01" required />
+
+          <label>Note (optional)</label>
+          <input type="text" id="sendNote" placeholder="What's it for?" maxlength="50" />
+
+          <label>Enter 4-digit PIN</label>
+          <div class="pwd-wrap">
+            <input type="password" id="sendPin" class="big-input" placeholder="••••" maxlength="4" pattern="[0-9]{4}" required />
+            <button type="button" class="eye" onclick="togglePwd('sendPin', this)">👁</button>
+          </div>
+
+          <button type="submit" class="btn-primary btn-block">Send Money</button>
+        </form>
+      </section>
+
+      <!-- ================= SCREEN: MY QR (RECEIVE) ================= -->
+      <section id="myQrScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Receive Money</h2>
+        </header>
+        <div class="qr-wrap">
+          <p class="qr-title">Scan this QR to pay me</p>
+          <div id="qrCodeBox" class="qr-box"></div>
+          <p class="qr-name" id="qrName">User</p>
+          <p class="qr-vnum" id="qrVnum">9XXXXXXXXX</p>
+          <button class="btn-secondary btn-block" onclick="copyVnum()">📋 Copy Virtual Number</button>
+          <button class="btn-primary btn-block" onclick="initScan()">📷 Scan a QR instead</button>
+        </div>
+      </section>
+
+      <!-- ================= SCREEN: QR SCAN ================= -->
+      <section id="scanScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Scan & Pay</h2>
+        </header>
+        <div id="reader" class="scanner-box"></div>
+<p class="scan-hint" id="scanHint">Point your camera at a PayBook QR code</p>
+        <button class="btn-secondary btn-block" onclick="cancelScan()">Cancel</button>
+      </section>
+
+      <!-- ================= SCREEN: ADD MONEY ================= -->
+      <section id="addMoneyScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Add Money</h2>
+        </header>
+        <div class="bank-chip">
+          <span class="bank-logo">🏦</span>
+          <div>
+            <p class="bank-name" id="bankName">Children Bank of India</p>
+            <p class="bank-acct">Savings Account •••• 4521</p>
+          </div>
+        </div>
+        <form id="addMoneyForm" onsubmit="processAddMoney(event)">
+          <label>Amount to add (₹)</label>
+          <input type="number" id="addAmount" class="big-input" placeholder="e.g. 500" min="1" step="1" required />
+          <div class="quick-amounts">
+            <button type="button" class="amt-chip" onclick="setAmount(100)">₹100</button>
+            <button type="button" class="amt-chip" onclick="setAmount(500)">₹500</button>
+            <button type="button" class="amt-chip" onclick="setAmount(1000)">₹1,000</button>
+            <button type="button" class="amt-chip" onclick="setAmount(2000)">₹2,000</button>
+          </div>
+          <button type="submit" class="btn-primary btn-block">Add Money</button>
+        </form>
+      </section>
+
+      <!-- ================= SCREEN: PASSBOOK ================= -->
+      <section id="passbookScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Passbook</h2>
+        </header>
+        <div class="passbook-summary">
+          <div class="pb-card"><span class="pb-label">This Month · Sent</span><strong class="pb-val red" id="pbSent">₹0.00</strong></div>
+          <div class="pb-card"><span class="pb-label">This Month · Received</span><strong class="pb-val green" id="pbReceived">₹0.00</strong></div>
+          <div class="pb-card"><span class="pb-label">This Month · Cashback</span><strong class="pb-val bluev" id="pbCashback">₹0.00</strong></div>
+        </div>
+        <div class="section-head"><h3>All Transactions</h3><span class="demo-badge">history</span></div>
+        <div id="txnList" class="txn-list full"></div>
+      </section>
+
+      <!-- ================= SCREEN: OFFERS ================= -->
+      <section id="offersScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Cashback & Offers</h2>
+        </header>
+        <div id="offerList" class="offer-grid"></div>
+      </section>
+
+      <!-- ================= SCREEN: RECHARGE ================= -->
+      <section id="rechargeScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2 id="rechargeTitle">Recharge</h2>
+        </header>
+        <div class="bank-chip" id="rechargeChip"></div>
+        <form id="rechargeForm" onsubmit="processRecharge(event)">
+          <label id="rechargeNumLabel">Mobile Number / Consumer No.</label>
+          <input type="text" id="rechargeNum" class="big-input" placeholder="Enter number" required />
+          <label>Amount (₹)</label>
+          <input type="number" id="rechargeAmount" class="big-input" placeholder="e.g. 299" min="1" step="1" required />
+          <div class="quick-amounts">
+            <button type="button" class="amt-chip" onclick="setRechargeAmount(249)">₹249</button>
+            <button type="button" class="amt-chip" onclick="setRechargeAmount(399)">₹399</button>
+            <button type="button" class="amt-chip" onclick="setRechargeAmount(599)">₹599</button>
+            <button type="button" class="amt-chip" onclick="setRechargeAmount(999)">₹999</button>
+          </div>
+          <button type="submit" class="btn-primary btn-block">Recharge Now</button>
+        </form>
+        <p class="edu-note">💡 Educational demo — recharge is simulated and debited from your PayClone wallet.</p>
+      </section>
+
+      <!-- ================= SCREEN: REQUESTS ================= -->
+      <section id="requestsScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Payment Requests</h2>
+        </header>
+        <form id="requestForm" onsubmit="createRequest(event)">
+          <label>Request From (UPI ID or Virtual Number)</label>
+<input type="text" id="reqTo" class="big-input" placeholder="e.g. name@paybook" required />
+          <label>Amount (₹)</label>
+          <input type="number" id="reqAmount" class="big-input" placeholder="0.00" min="1" step="0.01" required />
+          <label>Note (optional)</label>
+          <input type="text" id="reqNote" placeholder="What's it for?" maxlength="50" />
+          <button type="submit" class="btn-primary btn-block">Send Request</button>
+        </form>
+        <div class="section-head"><h3>Incoming Requests</h3></div>
+        <div id="incomingRequests" class="txn-list"></div>
+      </section>
+
+      <!-- ================= SCREEN: NOTIFICATIONS ================= -->
+      <section id="notifScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Notifications</h2>
+        </header>
+        <div id="notifList" class="txn-list"></div>
+      </section>
+
+      <!-- ================= SCREEN: PROFILE ================= -->
+      <section id="profileScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>My Profile</h2>
+        </header>
+        <div class="profile-hero">
+          <div class="avatar big" id="profileAvatar">P</div>
+          <h3 id="profileName">User</h3>
+          <p id="profileEmail">you@mail.com</p>
+        </div>
+        <div class="info-list">
+          <div class="info-item"><span>UPI ID</span><strong id="profileUpi">—</strong></div>
+          <div class="info-item"><span>Virtual Number</span><strong id="profileVnum">—</strong></div>
+          <div class="info-item"><span>Bank</span><strong id="profileBank">Children Bank of India</strong></div>
+          <div class="info-item"><span>Wallet Balance</span><strong id="profileBalance">₹0.00</strong></div>
+          <div class="info-item"><span>Member Since</span><strong id="profileSince">—</strong></div>
+        </div>
+        <button class="btn-logout" onclick="handleLogout()">Logout</button>
+      </section>
+
+      <!-- ================= SCREEN: SETTINGS ================= -->
+      <section id="settingsScreen" class="screen">
+        <header class="sub-header">
+          <button class="back-btn" onclick="goHome()">←</button>
+          <h2>Settings</h2>
+        </header>
+
+        <div class="section-head"><h3>UPI & Payments</h3></div>
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-icon upi">🔷</div>
+            <div class="setting-mid">
+              <strong>My UPI ID</strong>
+              <span id="settingUpi">—</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="upiToggle" onchange="toggleUpi()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row" onclick="showCreateUpi()">
+            <div class="setting-icon upi">✏️</div>
+            <div class="setting-mid">
+              <strong>Create / Change UPI ID</strong>
+              <span>Set a custom handle like name@payclone</span>
+            </div>
+            <span class="chev">›</span>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>Security</h3></div>
+        <div class="setting-card">
+          <div class="setting-row" onclick="showPinModal()">
+            <div class="setting-icon lock">🔒</div>
+            <div class="setting-mid">
+              <strong>Change PIN</strong>
+              <span>Update your 4-digit payment PIN</span>
+            </div>
+            <span class="chev">›</span>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>Preferences</h3></div>
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-icon sound">🔊</div>
+            <div class="setting-mid">
+              <strong>Sound Effects</strong>
+              <span>Play sound on payments</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="soundToggle" checked onchange="toggleSound()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div class="setting-icon notif">🔔</div>
+            <div class="setting-mid">
+              <strong>Notifications</strong>
+              <span>Payment &amp; cashback alerts</span>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="notifToggle" checked onchange="toggleNotif()" />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </div>
+
+        <div class="section-head"><h3>About</h3></div>
+        <div class="setting-card">
+          <div class="setting-row">
+            <div class="setting-icon info">ℹ️</div>
+            <div class="setting-mid">
+<strong>PayBook</strong>
+              <span>Digital payments demo · v2.0</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= TOAST ================= -->
+      <div id="toast" class="toast"></div>
+
+      <!-- PIN modal for security -->
+      <div id="pinModal" class="modal hidden">
+        <div class="modal-box">
+          <h3>Confirm PIN</h3>
+          <input type="password" id="modalPin" maxlength="4" pattern="[0-9]{4}" placeholder="••••" inputmode="numeric" />
+          <div class="modal-actions">
+            <button class="btn-secondary" onclick="closePinModal()">Cancel</button>
+            <button class="btn-primary" onclick="confirmPinAction()">OK</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Change PIN modal -->
+      <div id="changePinModal" class="modal hidden">
+        <div class="modal-box">
+          <h3>Change PIN</h3>
+          <input type="password" id="cpCurrent" maxlength="4" pattern="[0-9]{4}" placeholder="Current PIN" inputmode="numeric" />
+          <input type="password" id="cpNew" maxlength="4" pattern="[0-9]{4}" placeholder="New PIN" inputmode="numeric" style="margin-top:10px;" />
+          <input type="password" id="cpConfirm" maxlength="4" pattern="[0-9]{4}" placeholder="Confirm New PIN" inputmode="numeric" style="margin-top:10px;" />
+          <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeChangePinModal()">Cancel</button>
+            <button class="btn-primary" onclick="confirmChangePin()">Save</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Create UPI modal -->
+      <div id="createUpiModal" class="modal hidden">
+        <div class="modal-box">
+          <h3>Create UPI ID</h3>
+<p class="setting-desc" style="text-align:center;padding:0 0 8px;">Choose a unique handle. Your full UPI ID becomes <strong>handle@paybook</strong>.</p>
+          <input type="text" id="cuHandle" maxlength="20" placeholder="e.g. rahul" style="letter-spacing:1px;font-size:20px;" />
+          <div id="cuPreview" class="upi-preview">@paybook</div>
+          <div class="modal-actions">
+            <button class="btn-secondary" onclick="closeCreateUpiModal()">Cancel</button>
+            <button class="btn-primary" onclick="confirmCreateUpi()">Save UPI</button>
+          </div>
+        </div>
+      </div>
+
+<!-- ================= PAYMENT PROCESSING OVERLAY ================= -->
+      <div id="payProcessing" class="pay-overlay hidden">
+        <div class="proc-box">
+          <div class="proc-loader">
+            <span class="proc-ring"></span>
+            <span class="proc-coin">₹</span>
+          </div>
+          <h2 class="proc-title">Processing Payment</h2>
+          <p class="proc-sub">Connecting securely to PayBook…</p>
+          <div class="proc-amount" id="procAmount">₹0.00</div>
+          <div class="proc-dots"><span></span><span></span><span></span></div>
+        </div>
+      </div>
+
+<!-- ================= PAYMENT SUCCESS OVERLAY ================= -->
+      <div id="paySuccess" class="pay-overlay hidden">
+        <div class="pay-box">
+          <div class="pay-check-wrap">
+            <!-- expanding ripples -->
+            <span class="ring r1"></span>
+            <span class="ring r2"></span>
+            <span class="ring r3"></span>
+            <!-- flying coin -->
+            <div class="coin-fly">₹</div>
+            <!-- checkmark circle -->
+            <div class="check-circle">
+              <svg class="check-svg" viewBox="0 0 64 64">
+                <circle cx="32" cy="32" r="28" class="check-bg"/>
+                <polyline points="20,33 28,41 44,24" class="check-line"/>
+              </svg>
+            </div>
+          </div>
+          <h2 class="pay-title">Payment Successful</h2>
+          <p class="pay-amount" id="payAmount">₹0.00</p>
+          <p class="pay-to" id="payTo">to User</p>
+          <p class="pay-note" id="payNote"></p>
+          <p class="pay-txn">Txn ID: <span id="payTxnId">—</span></p>
+          <button class="btn-primary btn-block" onclick="downloadInvoice()">🧾 Download Invoice</button>
+          <button class="btn-secondary btn-block" onclick="closePaySuccess()">Done</button>
+        </div>
+      </div>
+
+      <!-- ================= PAYMENT RECEIVED OVERLAY ================= -->
+      <div id="payReceived" class="pay-overlay hidden">
+        <div class="pay-box recv-box">
+          <div class="recv-icon">💚</div>
+          <h2 class="recv-title">Money Received</h2>
+          <p class="pay-amount recv-amount" id="recvAmount">₹0.00</p>
+          <p class="pay-to" id="recvFrom">from User</p>
+          <p class="pay-note" id="recvNote"></p>
+          <p class="pay-txn">Txn ID: <span id="recvTxnId">—</span></p>
+          <button class="btn-primary btn-block" onclick="downloadInvoice()">🧾 Download Invoice</button>
+          <button class="btn-secondary btn-block" onclick="closeReceived()">Done</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
